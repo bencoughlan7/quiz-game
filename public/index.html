@@ -1,304 +1,342 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Interactive Quiz Game</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-        }
+      body {
+        font-family: "Arial", sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+      }
 
+      .container {
+        max-width: 800px;
+        width: 90%;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        text-align: center;
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+        background: linear-gradient(45deg, #fff, #f0f0f0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .screen {
+        display: none;
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      .screen.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      button {
+        background: linear-gradient(45deg, #4facfe, #00f2fe);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        font-size: 1.1rem;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 10px;
+        box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px rgba(79, 172, 254, 0.4);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      input {
+        padding: 15px 20px;
+        font-size: 1.1rem;
+        border: none;
+        border-radius: 50px;
+        background: rgba(255, 255, 255, 0.9);
+        color: #333;
+        margin: 10px;
+        width: 100%;
+        max-width: 300px;
+      }
+
+      input:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.3);
+      }
+
+      .game-code {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #4facfe;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 20px;
+        border-radius: 15px;
+        margin: 20px 0;
+        letter-spacing: 5px;
+      }
+
+      .players-list {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 20px;
+        margin: 20px 0;
+      }
+
+      .player {
+        background: rgba(79, 172, 254, 0.3);
+        padding: 10px 20px;
+        margin: 5px;
+        border-radius: 25px;
+        display: inline-block;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .question-card {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 30px;
+        margin: 20px 0;
+      }
+
+      .question-number {
+        font-size: 1.2rem;
+        opacity: 0.8;
+        margin-bottom: 10px;
+      }
+
+      .question-text {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 30px;
+        line-height: 1.4;
+      }
+
+      .answers-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .answer-btn {
+        padding: 20px;
+        font-size: 1.1rem;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+      }
+
+      .answer-btn:hover {
+        background: rgba(79, 172, 254, 0.3);
+        border-color: rgba(79, 172, 254, 0.5);
+      }
+
+      .answer-btn.selected {
+        background: rgba(79, 172, 254, 0.5);
+        border-color: #4facfe;
+      }
+
+      .answer-btn.correct {
+        background: rgba(46, 213, 115, 0.5);
+        border-color: #2ed573;
+      }
+
+      .answer-btn.incorrect {
+        background: rgba(255, 99, 132, 0.5);
+        border-color: #ff6384;
+      }
+
+      .timer {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #4facfe;
+        margin: 20px 0;
+      }
+
+      .timer.warning {
+        color: #ff6384;
+        animation: pulse 1s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .leaderboard {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 30px;
+        margin: 20px 0;
+      }
+
+      .leaderboard-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        margin: 10px 0;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+      }
+
+      .rank {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #4facfe;
+        min-width: 40px;
+      }
+
+      .player-name {
+        font-size: 1.3rem;
+        flex-grow: 1;
+        text-align: left;
+        margin-left: 20px;
+      }
+
+      .score {
+        font-size: 1.2rem;
+        font-weight: bold;
+      }
+
+      .gold {
+        color: #ffd700;
+      }
+      .silver {
+        color: #c0c0c0;
+      }
+      .bronze {
+        color: #cd7f32;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        margin: 20px 0;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(45deg, #4facfe, #00f2fe);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+      }
+
+      @media (max-width: 600px) {
         .container {
-            max-width: 800px;
-            width: 90%;
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            text-align: center;
+          padding: 20px;
         }
 
         h1 {
-            font-size: 2.5rem;
-            margin-bottom: 30px;
-            background: linear-gradient(45deg, #fff, #f0f0f0);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .screen {
-            display: none;
-            animation: fadeIn 0.5s ease-in;
-        }
-
-        .screen.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        button {
-            background: linear-gradient(45deg, #4facfe, #00f2fe);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            font-size: 1.1rem;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin: 10px;
-            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 30px rgba(79, 172, 254, 0.4);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        input {
-            padding: 15px 20px;
-            font-size: 1.1rem;
-            border: none;
-            border-radius: 50px;
-            background: rgba(255, 255, 255, 0.9);
-            color: #333;
-            margin: 10px;
-            width: 100%;
-            max-width: 300px;
-        }
-
-        input:focus {
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.3);
-        }
-
-        .game-code {
-            font-size: 3rem;
-            font-weight: bold;
-            color: #4facfe;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 20px;
-            border-radius: 15px;
-            margin: 20px 0;
-            letter-spacing: 5px;
-        }
-
-        .players-list {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 20px;
-            margin: 20px 0;
-        }
-
-        .player {
-            background: rgba(79, 172, 254, 0.3);
-            padding: 10px 20px;
-            margin: 5px;
-            border-radius: 25px;
-            display: inline-block;
-            animation: slideIn 0.3s ease;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-20px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .question-card {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 30px;
-            margin: 20px 0;
-        }
-
-        .question-number {
-            font-size: 1.2rem;
-            opacity: 0.8;
-            margin-bottom: 10px;
-        }
-
-        .question-text {
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin-bottom: 30px;
-            line-height: 1.4;
+          font-size: 2rem;
         }
 
         .answers-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            max-width: 600px;
-            margin: 0 auto;
+          grid-template-columns: 1fr;
         }
 
-        .answer-btn {
-            padding: 20px;
-            font-size: 1.1rem;
-            border-radius: 15px;
-            background: rgba(255, 255, 255, 0.2);
-            border: 2px solid transparent;
-            transition: all 0.3s ease;
+        .game-code {
+          font-size: 2rem;
+          letter-spacing: 2px;
         }
-
-        .answer-btn:hover {
-            background: rgba(79, 172, 254, 0.3);
-            border-color: rgba(79, 172, 254, 0.5);
-        }
-
-        .answer-btn.selected {
-            background: rgba(79, 172, 254, 0.5);
-            border-color: #4facfe;
-        }
-
-        .answer-btn.correct {
-            background: rgba(46, 213, 115, 0.5);
-            border-color: #2ed573;
-        }
-
-        .answer-btn.incorrect {
-            background: rgba(255, 99, 132, 0.5);
-            border-color: #ff6384;
-        }
-
-        .timer {
-            font-size: 3rem;
-            font-weight: bold;
-            color: #4facfe;
-            margin: 20px 0;
-        }
-
-        .timer.warning {
-            color: #ff6384;
-            animation: pulse 1s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
-        .leaderboard {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 30px;
-            margin: 20px 0;
-        }
-
-        .leaderboard-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 20px;
-            margin: 10px 0;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-        }
-
-        .rank {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #4facfe;
-            min-width: 40px;
-        }
-
-        .player-name {
-            font-size: 1.3rem;
-            flex-grow: 1;
-            text-align: left;
-            margin-left: 20px;
-        }
-
-        .score {
-            font-size: 1.2rem;
-            font-weight: bold;
-        }
-
-        .gold { color: #ffd700; }
-        .silver { color: #c0c0c0; }
-        .bronze { color: #cd7f32; }
-
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
-            margin: 20px 0;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(45deg, #4facfe, #00f2fe);
-            border-radius: 4px;
-            transition: width 0.3s ease;
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                padding: 20px;
-            }
-            
-            h1 {
-                font-size: 2rem;
-            }
-            
-            .answers-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .game-code {
-                font-size: 2rem;
-                letter-spacing: 2px;
-            }
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="container">
-        <!-- Home Screen -->
-        <div id="home-screen" class="screen active">
-            <h1>🎯 Quiz Master</h1>
-            <p style="font-size: 1.2rem; margin-bottom: 30px;">Create engaging multiplayer quiz games!</p>
-            <button onclick="showHostScreen()">🎮 Host Game</button>
-            <button onclick="showJoinScreen()">👥 Join Game</button>
-        </div>
+      <!-- Home Screen -->
+      <div id="home-screen" class="screen active">
+        <h1>🎯 Quiz Master</h1>
+        <p style="font-size: 1.2rem; margin-bottom: 30px">
+          Create engaging multiplayer quiz games!
+        </p>
+        <button onclick="showHostScreen()">🎮 Host Game</button>
+        <button onclick="showJoinScreen()">👥 Join Game</button>
+      </div>
 
-        <!-- Host Setup Screen -->
-        <div id="host-screen" class="screen">
-            <h1>Host Setup</h1>
-            <p>Configure your quiz questions below:</p>
-            <div id="questions-editor" style="margin: 30px 0;">
-                <textarea id="questions-json" rows="15" style="width: 100%; padding: 15px; border-radius: 10px; border: none; background: rgba(255,255,255,0.9); color: #333; font-family: monospace;">{
+      <!-- Host Setup Screen -->
+      <div id="host-screen" class="screen">
+        <h1>Host Setup</h1>
+        <p>Configure your quiz questions below:</p>
+        <div id="questions-editor" style="margin: 30px 0">
+          <textarea
+            id="questions-json"
+            rows="15"
+            style="
+              width: 100%;
+              padding: 15px;
+              border-radius: 10px;
+              border: none;
+              background: rgba(255, 255, 255, 0.9);
+              color: #333;
+              font-family: monospace;
+            "
+          >
+{
   "questions": [
     {
       "question": "What is the capital of France?",
@@ -351,392 +389,510 @@
       "correct": 1
     }
   ]
-}</textarea>
-            </div>
-            <button onclick="createGame()">🚀 Create Game</button>
-            <button onclick="showHomeScreen()">← Back</button>
+}</textarea
+          >
+        </div>
+        <button onclick="createGame()">🚀 Create Game</button>
+        <button onclick="showHomeScreen()">← Back</button>
+      </div>
+
+      <!-- Join Screen -->
+      <div id="join-screen" class="screen">
+        <h1>Join Game</h1>
+        <input
+          type="text"
+          id="join-code"
+          placeholder="Enter game code"
+          maxlength="6"
+        />
+        <input
+          type="text"
+          id="player-name"
+          placeholder="Your name"
+          maxlength="20"
+        />
+        <button onclick="joinGame()">🎯 Join Game</button>
+        <button onclick="showHomeScreen()">← Back</button>
+      </div>
+
+      <!-- Host Lobby -->
+      <div id="host-lobby" class="screen">
+        <h1>Game Lobby</h1>
+        <div class="game-code" id="display-code"></div>
+        <p style="font-size: 1.2rem; margin: 20px 0">
+          Share this code with players to join!
+        </p>
+
+        <div class="players-list">
+          <h3>Players Joined:</h3>
+          <div id="players-container"></div>
         </div>
 
-        <!-- Join Screen -->
-        <div id="join-screen" class="screen">
-            <h1>Join Game</h1>
-            <input type="text" id="join-code" placeholder="Enter game code" maxlength="6">
-            <input type="text" id="player-name" placeholder="Your name" maxlength="20">
-            <button onclick="joinGame()">🎯 Join Game</button>
-            <button onclick="showHomeScreen()">← Back</button>
+        <button id="start-btn" onclick="startGame()" disabled>
+          🎮 Start Game
+        </button>
+        <button onclick="showHomeScreen()">← Back to Home</button>
+      </div>
+
+      <!-- Player Lobby -->
+      <div id="player-lobby" class="screen">
+        <h1>Waiting for Game</h1>
+        <div class="game-code" id="player-code"></div>
+        <div class="players-list">
+          <h3>Players in Game:</h3>
+          <div id="player-list-container"></div>
+        </div>
+        <p>Waiting for host to start the game...</p>
+        <button onclick="showHomeScreen()">← Leave Game</button>
+      </div>
+
+      <!-- Game Screen -->
+      <div id="game-screen" class="screen">
+        <div class="question-number" id="question-number"></div>
+        <div class="timer" id="timer">20</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress"></div>
         </div>
 
-        <!-- Host Lobby -->
-        <div id="host-lobby" class="screen">
-            <h1>Game Lobby</h1>
-            <div class="game-code" id="display-code"></div>
-            <p style="font-size: 1.2rem; margin: 20px 0;">Share this code with players to join!</p>
-            
-            <div class="players-list">
-                <h3>Players Joined:</h3>
-                <div id="players-container"></div>
-            </div>
-            
-            <button id="start-btn" onclick="startGame()" disabled>🎮 Start Game</button>
-            <button onclick="showHomeScreen()">← Back to Home</button>
+        <div class="question-card">
+          <div class="question-text" id="question-text"></div>
+          <div class="answers-grid" id="answers-container"></div>
         </div>
+      </div>
 
-        <!-- Player Lobby -->
-        <div id="player-lobby" class="screen">
-            <h1>Waiting for Game</h1>
-            <div class="game-code" id="player-code"></div>
-            <div class="players-list">
-                <h3>Players in Game:</h3>
-                <div id="player-list-container"></div>
-            </div>
-            <p>Waiting for host to start the game...</p>
-            <button onclick="showHomeScreen()">← Leave Game</button>
+      <!-- Leaderboard Screen -->
+      <div id="leaderboard-screen" class="screen">
+        <h1>📊 Leaderboard</h1>
+        <div class="leaderboard" id="leaderboard-container"></div>
+        <div id="next-question-container">
+          <button
+            id="next-question-btn"
+            onclick="nextQuestion()"
+            style="display: none"
+          >
+            Next Question ➡️
+          </button>
+          <button
+            id="final-results-btn"
+            onclick="showFinalResults()"
+            style="display: none"
+          >
+            🏆 Final Results
+          </button>
         </div>
+      </div>
 
-        <!-- Game Screen -->
-        <div id="game-screen" class="screen">
-            <div class="question-number" id="question-number"></div>
-            <div class="timer" id="timer">20</div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progress"></div>
-            </div>
-            
-            <div class="question-card">
-                <div class="question-text" id="question-text"></div>
-                <div class="answers-grid" id="answers-container"></div>
-            </div>
-        </div>
-
-        <!-- Leaderboard Screen -->
-        <div id="leaderboard-screen" class="screen">
-            <h1>📊 Leaderboard</h1>
-            <div class="leaderboard" id="leaderboard-container"></div>
-            <div id="next-question-container">
-                <button id="next-question-btn" onclick="nextQuestion()" style="display: none;">Next Question ➡️</button>
-                <button id="final-results-btn" onclick="showFinalResults()" style="display: none;">🏆 Final Results</button>
-            </div>
-        </div>
-
-        <!-- Final Results -->
-        <div id="final-results" class="screen">
-            <h1>🎉 Final Results</h1>
-            <div class="leaderboard" id="final-leaderboard"></div>
-            <button onclick="showHomeScreen()">🏠 Play Again</button>
-        </div>
+      <!-- Final Results -->
+      <div id="final-results" class="screen">
+        <h1>🎉 Final Results</h1>
+        <div class="leaderboard" id="final-leaderboard"></div>
+        <button onclick="showHomeScreen()">🏠 Play Again</button>
+      </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
     <script>
-        // Game state
-        let gameState = {
-            mode: 'home', // 'home', 'host', 'player'
-            gameCode: '',
-            isHost: false,
-            playerName: '',
-            players: {},
-            questions: [],
-            currentQuestion: 0,
-            gameStarted: false,
-            timer: null,
-            timeLeft: 20,
-            answeredPlayers: new Set(),
-            scores: {},
-            socket: null
-        };
+      // Game state
+      let gameState = {
+        mode: "home", // 'home', 'host', 'player'
+        gameCode: "",
+        isHost: false,
+        playerName: "",
+        players: {},
+        questions: [],
+        currentQuestion: 0,
+        gameStarted: false,
+        timer: null,
+        timeLeft: 20,
+        answeredPlayers: new Set(),
+        scores: {},
+        socket: null,
+      }
 
-        // Initialize socket connection
-        function initSocket() {
-            // Replace with your server URL when deployed
-            const SERVER_URL = window.location.origin;
-            gameState.socket = io(SERVER_URL);
-            
-            // Socket event listeners
-            gameState.socket.on('game-created', (data) => {
-                gameState.gameCode = data.gameCode;
-                document.getElementById('display-code').textContent = gameState.gameCode;
-                showScreen('host-lobby');
-            });
+      // Initialize socket connection
+      function initSocket() {
+        // Replace with your server URL when deployed
+        const SERVER_URL = window.location.origin
+        gameState.socket = io(SERVER_URL, {
+          reconnection: true,
+          reconnectionAttempts: 5,
+          reconnectionDelay: 1000,
+          reconnectionDelayMax: 5000,
+          timeout: 20000,
+        })
 
-            gameState.socket.on('join-success', (data) => {
-                gameState.gameCode = data.gameCode;
-                gameState.playerName = data.playerName;
-                document.getElementById('player-code').textContent = gameState.gameCode;
-                showScreen('player-lobby');
-            });
+        // Handle reconnection events
+        gameState.socket.on("connect", () => {
+          console.log("Socket connected!", gameState.socket.id)
+        })
 
-            gameState.socket.on('join-error', (data) => {
-                alert(data.message);
-            });
+        gameState.socket.on("disconnect", (reason) => {
+          console.log("Socket disconnected:", reason)
+        })
 
-            gameState.socket.on('players-update', (data) => {
-                gameState.players = {};
-                data.players.forEach(player => {
-                    gameState.players[player.name] = player;
-                });
-                updatePlayersDisplay();
-                updatePlayerLobby();
-            });
-
-            gameState.socket.on('question-start', (data) => {
-                gameState.currentQuestion = data.questionNumber - 1;
-                gameState.timeLeft = data.timeLeft;
-                
-                document.getElementById('question-number').textContent = 
-                    `Question ${data.questionNumber} of ${data.totalQuestions}`;
-                document.getElementById('question-text').textContent = data.question;
-
-                const answersContainer = document.getElementById('answers-container');
-                answersContainer.innerHTML = '';
-
-                data.answers.forEach((answer, index) => {
-                    const btn = document.createElement('button');
-                    btn.className = 'answer-btn';
-                    btn.textContent = answer;
-                    btn.onclick = () => selectAnswer(index);
-                    answersContainer.appendChild(btn);
-                });
-
-                updateProgress(data.questionNumber, data.totalQuestions);
-                showScreen('game-screen');
-                startTimerDisplay();
-            });
-
-            gameState.socket.on('timer-update', (data) => {
-                gameState.timeLeft = data.timeLeft;
-                updateTimerDisplay();
-            });
-
-            gameState.socket.on('question-end', (data) => {
-                clearInterval(gameState.timer);
-                
-                // Show correct answer
-                const buttons = document.querySelectorAll('.answer-btn');
-                buttons.forEach((btn, idx) => {
-                    if (idx === data.correctAnswer) {
-                        btn.classList.add('correct');
-                    }
-                });
-
-                setTimeout(() => {
-                    displayLeaderboard(data.leaderboard, data.isLastQuestion);
-                }, 2000);
-            });
-
-            gameState.socket.on('game-end', (data) => {
-                displayFinalResults(data.leaderboard);
-            });
-
-            gameState.socket.on('host-disconnected', () => {
-                alert('Host disconnected. Game ended.');
-                showHomeScreen();
-            });
-        }
-
-        // Sample questions data
-        let defaultQuestions = [];
-
-        function showScreen(screenId) {
-            document.querySelectorAll('.screen').forEach(screen => {
-                screen.classList.remove('active');
-            });
-            document.getElementById(screenId).classList.add('active');
-        }
-
-        function showHomeScreen() {
-            gameState = {
-                mode: 'home',
-                gameCode: '',
-                isHost: false,
-                playerName: '',
-                players: {},
-                questions: [],
-                currentQuestion: 0,
-                gameStarted: false,
-                timer: null,
-                timeLeft: 20,
-                answeredPlayers: new Set(),
-                scores: {}
-            };
-            showScreen('home-screen');
-        }
-
-        function showHostScreen() {
-            showScreen('host-screen');
-        }
-
-        function showJoinScreen() {
-            showScreen('join-screen');
-        }
-
-        function generateGameCode() {
-            return Math.random().toString(36).substr(2, 6).toUpperCase();
-        }
-
-        function createGame() {
-            try {
-                const questionsData = JSON.parse(document.getElementById('questions-json').value);
-                if (!questionsData.questions || questionsData.questions.length === 0) {
-                    alert('Please add at least one question!');
-                    return;
-                }
-
-                gameState.isHost = true;
-                gameState.questions = questionsData.questions;
-                gameState.players = {};
-                gameState.scores = {};
-
-                if (!gameState.socket) {
-                    initSocket();
-                }
-
-                gameState.socket.emit('create-game', { questions: questionsData.questions });
-            } catch (error) {
-                alert('Invalid JSON format! Please check your questions.');
+        gameState.socket.on("reconnect", (attemptNumber) => {
+          console.log("Socket reconnected after", attemptNumber, "attempts")
+          // Rejoin the game if we were in one
+          if (gameState.gameCode) {
+            if (gameState.isHost) {
+              alert(
+                "Reconnected to server! Please create a new game as the previous one may have been lost."
+              )
+              showHomeScreen()
+            } else if (gameState.playerName) {
+              gameState.socket.emit("join-game", {
+                gameCode: gameState.gameCode,
+                playerName: gameState.playerName,
+              })
             }
-        }
+          }
+        })
 
-        function joinGame() {
-            const code = document.getElementById('join-code').value.toUpperCase();
-            const name = document.getElementById('player-name').value.trim();
+        gameState.socket.on("reconnect_error", (error) => {
+          console.log("Socket reconnection error:", error)
+        })
 
-            if (!code || !name) {
-                alert('Please enter both game code and your name!');
-                return;
+        gameState.socket.on("reconnect_failed", () => {
+          console.log("Socket reconnection failed")
+          alert("Failed to reconnect to the server. Please refresh the page.")
+        })
+
+        // Socket event listeners
+        gameState.socket.on("game-created", (data) => {
+          gameState.gameCode = data.gameCode
+          document.getElementById("display-code").textContent =
+            gameState.gameCode
+          showScreen("host-lobby")
+        })
+
+        gameState.socket.on("join-success", (data) => {
+          gameState.gameCode = data.gameCode
+          gameState.playerName = data.playerName
+          document.getElementById("player-code").textContent =
+            gameState.gameCode
+          showScreen("player-lobby")
+        })
+
+        gameState.socket.on("join-error", (data) => {
+          alert(data.message)
+        })
+
+        gameState.socket.on("players-update", (data) => {
+          gameState.players = {}
+          data.players.forEach((player) => {
+            gameState.players[player.name] = player
+          })
+          updatePlayersDisplay()
+          updatePlayerLobby()
+        })
+
+        gameState.socket.on("question-start", (data) => {
+          gameState.currentQuestion = data.questionNumber - 1
+          gameState.timeLeft = data.timeLeft
+
+          document.getElementById(
+            "question-number"
+          ).textContent = `Question ${data.questionNumber} of ${data.totalQuestions}`
+          document.getElementById("question-text").textContent = data.question
+
+          const answersContainer = document.getElementById("answers-container")
+          answersContainer.innerHTML = ""
+
+          data.answers.forEach((answer, index) => {
+            const btn = document.createElement("button")
+            btn.className = "answer-btn"
+            btn.textContent = answer
+            btn.onclick = () => selectAnswer(index)
+            answersContainer.appendChild(btn)
+          })
+
+          updateProgress(data.questionNumber, data.totalQuestions)
+          showScreen("game-screen")
+          startTimerDisplay()
+        })
+
+        gameState.socket.on("timer-update", (data) => {
+          gameState.timeLeft = data.timeLeft
+          updateTimerDisplay()
+        })
+
+        gameState.socket.on("question-end", (data) => {
+          clearInterval(gameState.timer)
+
+          // Show correct answer
+          const buttons = document.querySelectorAll(".answer-btn")
+          buttons.forEach((btn, idx) => {
+            if (idx === data.correctAnswer) {
+              btn.classList.add("correct")
             }
+          })
 
-            gameState.isHost = false;
-            gameState.playerName = name;
+          setTimeout(() => {
+            displayLeaderboard(data.leaderboard, data.isLastQuestion)
+          }, 2000)
+        })
 
-            if (!gameState.socket) {
-                initSocket();
-            }
+        gameState.socket.on("game-end", (data) => {
+          displayFinalResults(data.leaderboard)
+        })
 
-            gameState.socket.emit('join-game', { gameCode: code, playerName: name });
+        gameState.socket.on("host-disconnected", () => {
+          alert("Host disconnected. Game ended.")
+          showHomeScreen()
+        })
+      }
+
+      // Sample questions data
+      let defaultQuestions = []
+
+      function showScreen(screenId) {
+        document.querySelectorAll(".screen").forEach((screen) => {
+          screen.classList.remove("active")
+        })
+        document.getElementById(screenId).classList.add("active")
+      }
+
+      function showHomeScreen() {
+        gameState = {
+          mode: "home",
+          gameCode: "",
+          isHost: false,
+          playerName: "",
+          players: {},
+          questions: [],
+          currentQuestion: 0,
+          gameStarted: false,
+          timer: null,
+          timeLeft: 20,
+          answeredPlayers: new Set(),
+          scores: {},
+        }
+        showScreen("home-screen")
+      }
+
+      function showHostScreen() {
+        showScreen("host-screen")
+      }
+
+      function showJoinScreen() {
+        showScreen("join-screen")
+      }
+
+      function generateGameCode() {
+        return Math.random().toString(36).substr(2, 6).toUpperCase()
+      }
+
+      function createGame() {
+        try {
+          const questionsData = JSON.parse(
+            document.getElementById("questions-json").value
+          )
+          if (
+            !questionsData.questions ||
+            questionsData.questions.length === 0
+          ) {
+            alert("Please add at least one question!")
+            return
+          }
+
+          gameState.isHost = true
+          gameState.questions = questionsData.questions
+          gameState.players = {}
+          gameState.scores = {}
+
+          if (!gameState.socket) {
+            initSocket()
+          }
+
+          gameState.socket.emit("create-game", {
+            questions: questionsData.questions,
+          })
+        } catch (error) {
+          alert("Invalid JSON format! Please check your questions.")
+        }
+      }
+
+      function joinGame() {
+        const code = document.getElementById("join-code").value.toUpperCase()
+        const name = document.getElementById("player-name").value.trim()
+
+        if (!code || !name) {
+          alert("Please enter both game code and your name!")
+          return
         }
 
-        function updatePlayersDisplay() {
-            const container = document.getElementById('players-container');
-            const playerNames = Object.keys(gameState.players);
-            
-            container.innerHTML = playerNames.length > 0 ? 
-                playerNames.map(name => `<div class="player">${name}</div>`).join('') : 
-                '<p style="opacity: 0.7;">No players yet...</p>';
-            
-            document.getElementById('start-btn').disabled = playerNames.length < 1;
+        gameState.isHost = false
+        gameState.playerName = name
+
+        if (!gameState.socket) {
+          initSocket()
         }
 
-        function updatePlayerLobby() {
-            const container = document.getElementById('player-list-container');
-            const playerNames = Object.keys(gameState.players);
-            
-            container.innerHTML = playerNames.length > 0 ? 
-                playerNames.map(name => `<div class="player">${name}</div>`).join('') : 
-                '<p style="opacity: 0.7;">No players yet...</p>';
+        gameState.socket.emit("join-game", { gameCode: code, playerName: name })
+      }
+
+      function updatePlayersDisplay() {
+        const container = document.getElementById("players-container")
+        const playerNames = Object.keys(gameState.players)
+
+        container.innerHTML =
+          playerNames.length > 0
+            ? playerNames
+                .map((name) => `<div class="player">${name}</div>`)
+                .join("")
+            : '<p style="opacity: 0.7;">No players yet...</p>'
+
+        document.getElementById("start-btn").disabled = playerNames.length < 1
+      }
+
+      function updatePlayerLobby() {
+        const container = document.getElementById("player-list-container")
+        const playerNames = Object.keys(gameState.players)
+
+        container.innerHTML =
+          playerNames.length > 0
+            ? playerNames
+                .map((name) => `<div class="player">${name}</div>`)
+                .join("")
+            : '<p style="opacity: 0.7;">No players yet...</p>'
+      }
+
+      function startGame() {
+        gameState.socket.emit("start-game")
+      }
+
+      function selectAnswer(answerIndex) {
+        const buttons = document.querySelectorAll(".answer-btn")
+        buttons[answerIndex].classList.add("selected")
+
+        // Disable all buttons after selection
+        buttons.forEach((btn) => (btn.disabled = true))
+
+        gameState.socket.emit("submit-answer", { answerIndex })
+      }
+
+      function startTimerDisplay() {
+        clearInterval(gameState.timer)
+
+        const timerElement = document.getElementById("timer")
+        gameState.timer = setInterval(() => {
+          updateTimerDisplay()
+        }, 1000)
+      }
+
+      function updateTimerDisplay() {
+        const timerElement = document.getElementById("timer")
+        timerElement.textContent = gameState.timeLeft
+
+        if (gameState.timeLeft <= 5) {
+          timerElement.classList.add("warning")
+        } else {
+          timerElement.classList.remove("warning")
         }
+      }
 
-        function startGame() {
-            gameState.socket.emit('start-game');
-        }
+      function updateProgress(current, total) {
+        const progress = (current / total) * 100
+        document.getElementById("progress").style.width = progress + "%"
+      }
 
-        function selectAnswer(answerIndex) {
-            const buttons = document.querySelectorAll('.answer-btn');
-            buttons[answerIndex].classList.add('selected');
-            
-            // Disable all buttons after selection
-            buttons.forEach(btn => btn.disabled = true);
-            
-            gameState.socket.emit('submit-answer', { answerIndex });
-        }
+      function displayLeaderboard(leaderboard, isLastQuestion) {
+        const container = document.getElementById("leaderboard-container")
+        container.innerHTML = leaderboard
+          .map((player) => {
+            let rankClass = ""
+            if (player.rank === 1) rankClass = "gold"
+            else if (player.rank === 2) rankClass = "silver"
+            else if (player.rank === 3) rankClass = "bronze"
 
-        function startTimerDisplay() {
-            clearInterval(gameState.timer);
-            
-            const timerElement = document.getElementById('timer');
-            gameState.timer = setInterval(() => {
-                updateTimerDisplay();
-            }, 1000);
-        }
-
-        function updateTimerDisplay() {
-            const timerElement = document.getElementById('timer');
-            timerElement.textContent = gameState.timeLeft;
-            
-            if (gameState.timeLeft <= 5) {
-                timerElement.classList.add('warning');
-            } else {
-                timerElement.classList.remove('warning');
-            }
-        }
-
-        function updateProgress(current, total) {
-            const progress = (current / total) * 100;
-            document.getElementById('progress').style.width = progress + '%';
-        }
-
-        function displayLeaderboard(leaderboard, isLastQuestion) {
-            const container = document.getElementById('leaderboard-container');
-            container.innerHTML = leaderboard.map(player => {
-                let rankClass = '';
-                if (player.rank === 1) rankClass = 'gold';
-                else if (player.rank === 2) rankClass = 'silver';
-                else if (player.rank === 3) rankClass = 'bronze';
-
-                return `
+            return `
                     <div class="leaderboard-item">
                         <div class="rank ${rankClass}">#${player.rank}</div>
                         <div class="player-name">${player.name}</div>
                         <div class="score">${player.score} pts</div>
                     </div>
-                `;
-            }).join('');
+                `
+          })
+          .join("")
 
-            // Show appropriate next button (only for host)
-            if (gameState.isHost) {
-                document.getElementById('next-question-btn').style.display = isLastQuestion ? 'none' : 'inline-block';
-                document.getElementById('final-results-btn').style.display = isLastQuestion ? 'inline-block' : 'none';
-            } else {
-                document.getElementById('next-question-container').style.display = 'none';
-            }
-
-            showScreen('leaderboard-screen');
+        // Show appropriate next button (only for host)
+        if (gameState.isHost) {
+          document.getElementById("next-question-btn").style.display =
+            isLastQuestion ? "none" : "inline-block"
+          document.getElementById("final-results-btn").style.display =
+            isLastQuestion ? "inline-block" : "none"
+        } else {
+          document.getElementById("next-question-container").style.display =
+            "none"
         }
 
-        function displayFinalResults(leaderboard) {
-            const container = document.getElementById('final-leaderboard');
-            container.innerHTML = leaderboard.map(player => {
-                let rankClass = '';
-                let trophy = '';
-                if (player.rank === 1) {
-                    rankClass = 'gold';
-                    trophy = '🥇';
-                } else if (player.rank === 2) {
-                    rankClass = 'silver';
-                    trophy = '🥈';
-                } else if (player.rank === 3) {
-                    rankClass = 'bronze';
-                    trophy = '🥉';
-                }
+        showScreen("leaderboard-screen")
+      }
 
-                return `
+      function displayFinalResults(leaderboard) {
+        const container = document.getElementById("final-leaderboard")
+        container.innerHTML = leaderboard
+          .map((player) => {
+            let rankClass = ""
+            let trophy = ""
+            if (player.rank === 1) {
+              rankClass = "gold"
+              trophy = "🥇"
+            } else if (player.rank === 2) {
+              rankClass = "silver"
+              trophy = "🥈"
+            } else if (player.rank === 3) {
+              rankClass = "bronze"
+              trophy = "🥉"
+            }
+
+            return `
                     <div class="leaderboard-item">
                         <div class="rank ${rankClass}">${trophy} #${player.rank}</div>
                         <div class="player-name">${player.name}</div>
                         <div class="score">${player.score} pts</div>
                     </div>
-                `;
-            }).join('');
+                `
+          })
+          .join("")
 
-            showScreen('final-results');
+        showScreen("final-results")
+      }
+
+      function nextQuestion() {
+        if (!gameState.socket || !gameState.socket.connected) {
+          alert("Connection to server lost. Please refresh the page.")
+          return
         }
 
-        function nextQuestion() {
-            gameState.socket.emit('next-question');
-        }
+        // Disable the button temporarily to prevent multiple clicks
+        const nextBtn = document.getElementById("next-question-btn")
+        nextBtn.disabled = true
+        nextBtn.textContent = "Loading..."
 
-        // Initialize the game
-        document.addEventListener('DOMContentLoaded', () => {
-            showScreen('home-screen');
-        });
+        // Set a timeout to re-enable the button if no response
+        const timeout = setTimeout(() => {
+          nextBtn.disabled = false
+          nextBtn.textContent = "Next Question ➡️"
+          alert("Server took too long to respond. Please try again.")
+        }, 5000)
+
+        // Send the next question request
+        gameState.socket.emit("next-question", {}, (response) => {
+          clearTimeout(timeout)
+          if (response && response.error) {
+            nextBtn.disabled = false
+            nextBtn.textContent = "Next Question ➡️"
+            alert("Error: " + response.error)
+          }
+          // Button stays disabled if successful as we're moving to the next screen
+        })
+      }
+
+      // Initialize the game
+      document.addEventListener("DOMContentLoaded", () => {
+        showScreen("home-screen")
+      })
     </script>
-</body>
+  </body>
 </html>
